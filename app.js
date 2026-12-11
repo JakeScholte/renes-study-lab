@@ -1,25 +1,20 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.2";
-
 const config = window.RENES_CONFIG || {};
 const hasSupabase = Boolean(config.supabaseUrl && config.supabasePublishableKey);
 const app = document.querySelector("#app");
 const toastNode = document.querySelector("#toast");
+const ACCESS_URL = hasSupabase ? `${config.supabaseUrl}/functions/v1/study-access` : "";
 
 const navItems = [
-  ["start","⌂","Start"],
-  ["stappen","▤","Leer in stappen"],
-  ["uitleg","✧","Leg het uit"],
-  ["herhalen","↻","Slim herhalen"],
-  ["toetsen","▣","Oefentoetsen"],
-  ["flashcards","▧","Flashcards"],
-  ["materiaal","◫","Lesmateriaal"],
-  ["voortgang","⌁","Mijn voortgang"]
+  ["start","⌂","Start"], ["stappen","▤","Leer in stappen"],
+  ["uitleg","✧","Leg het uit"], ["herhalen","↻","Slim herhalen"],
+  ["toetsen","▣","Oefentoetsen"], ["flashcards","▧","Flashcards"],
+  ["materiaal","◫","Lesmateriaal"], ["voortgang","⌁","Mijn voortgang"]
 ];
 
-let supabase = null;
-let currentUser = null;
 let activePage = "start";
 let mobileNavOpen = false;
+let accessToken = null;
+let idleTimer = null;
 
 function escapeHtml(value="") {
   return String(value).replace(/[&<>"']/g, char => ({
@@ -45,41 +40,72 @@ function icon(name) {
   };
   return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(paths[name]||paths.start)+'</svg>';
 }
-function renderLogin(message="Log in om jouw persoonlijke leeromgeving te openen.") {
+async function accessRequest(payload, token=null) {
+  const headers = { "Content-Type":"application/json", "apikey":config.supabasePublishableKey };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await fetch(ACCESS_URL, { method:"POST", headers, body:JSON.stringify(payload) });
+  const result = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(result.error || "Toegang kon niet worden gecontroleerd.");
+  return result;
+}
+function clearIdleTimer() {
+  if (idleTimer) window.clearTimeout(idleTimer);
+}
+function lockLab(message="Je Study Lab is vergrendeld.") {
+  clearIdleTimer();
+  accessToken = null;
+  sessionStorage.removeItem("renesStudySession");
+  renderLogin(message);
+}
+function resetIdleTimer() {
+  clearIdleTimer();
+  idleTimer = window.setTimeout(()=>lockLab("Je sessie is verlopen. Voer je toegangscode opnieuw in."), 30*60*1000);
+}
+function renderLogin(message="Voer je persoonlijke toegangscode in om jouw dashboard te openen.") {
   app.innerHTML = `
     <main class="auth-shell">
       <section class="auth-card">
         <div class="brand-lockup"><div class="brand-mark">R</div><div><div class="brand-name">RENES <span>STUDY LAB</span></div><div class="brand-caption">PERSONAL LEARNING ENVIRONMENT</div></div></div>
         <div class="auth-symbol">⌑</div>
-        <p class="eyebrow">WELKOM TERUG</p>
-        <h1>Jouw plek om<br><span>kennis te beheersen.</span></h1>
+        <p class="eyebrow">JOUW LEEROMGEVING</p>
+        <h1>Toegangscode<span>.</span></h1>
         <p class="auth-copy" id="auth-message">${escapeHtml(message)}</p>
         ${hasSupabase ? `
-          <form id="login-form" class="login-form">
-            <label for="email">E-mailadres</label><input id="email" name="email" type="email" autocomplete="username" required placeholder="jij@voorbeeld.nl">
-            <label for="password">Wachtwoord</label><input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Jouw wachtwoord">
-            <button class="primary-button" type="submit">Inloggen <span>→</span></button>
-            <p class="form-note">Persoonlijke toegang · Registratie is uitgeschakeld</p>
+          <form id="pin-form" class="login-form">
+            <label for="pin">Persoonlijke toegangscode (6–12 cijfers)</label>
+            <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6,12}" minlength="6" maxlength="12" autocomplete="current-password" required placeholder="••••••" autofocus>
+            <button class="primary-button" type="submit">Open mijn dashboard <span>→</span></button>
+            <p class="form-note">Persoonlijke toegang · Automatische vergrendeling na 30 minuten inactiviteit</p>
           </form>` : `
-          <div class="setup-notice"><strong>Eenmalige configuratie nodig</strong><p>De beveiligde inlog wordt actief zodra het eigen Supabase-project is gekoppeld. De applicatie blijft gesloten totdat die configuratie aanwezig is.</p><p>Vul hiervoor de Project URL en publishable key in <code>config.js</code> in. Maak daarna jouw persoonlijke gebruiker aan via Supabase Auth.</p></div>`}
+          <div class="setup-notice"><strong>Eenmalige configuratie nodig</strong><p>De beveiligde toegang wordt actief zodra de Supabase-projectconfiguratie en servergeheimen zijn ingesteld.</p></div>`}
         <div class="auth-footer"><span>LEARN.</span><span>UNDERSTAND.</span><span>APPLY.</span><span>MASTER.</span></div>
       </section>
       <div class="auth-orbit orbit-a"></div><div class="auth-orbit orbit-b"></div>
     </main>`;
-  const form = document.querySelector("#login-form");
+  const form = document.querySelector("#pin-form");
   form?.addEventListener("submit", async event => {
     event.preventDefault();
     const button = form.querySelector("button");
-    button.disabled = true; button.textContent = "Even controleren…";
-    const email = new FormData(form).get("email");
-    const password = new FormData(form).get("password");
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) {
-      document.querySelector("#auth-message").textContent = "Inloggen is niet gelukt. Controleer je gegevens en probeer opnieuw.";
-      toast(error.message, true);
-      button.disabled = false; button.innerHTML = 'Inloggen <span>→</span>';
+    const pinInput = form.querySelector("#pin");
+    button.disabled = true; button.textContent = "Toegang controleren…";
+    try {
+      const result = await accessRequest({action:"login",pin:pinInput.value});
+      accessToken = result.token;
+      sessionStorage.setItem("renesStudySession", accessToken);
+      pinInput.value = "";
+      renderLab();
+      resetIdleTimer();
+    } catch (error) {
+      document.querySelector("#auth-message").textContent = error.message;
+      pinInput.value = ""; pinInput.focus();
+      button.disabled = false; button.innerHTML = 'Open mijn dashboard <span>→</span>';
     }
   });
+}
+function bindSessionActivity() {
+  ["pointerdown","keydown","touchstart","scroll"].forEach(eventName =>
+    window.addEventListener(eventName, resetIdleTimer, {passive:true})
+  );
 }
 function pageContent() {
   const common = {
@@ -125,22 +151,26 @@ function renderLab() {
   document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click",()=>{activePage=button.dataset.page;mobileNavOpen=false;renderLab();}));
   document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click",()=>{activePage=button.dataset.go;renderLab();}));
   document.querySelector("#mobile-menu")?.addEventListener("click",()=>{mobileNavOpen=!mobileNavOpen;renderLab();});
-  document.querySelector("#logout")?.addEventListener("click",async()=>{await supabase.auth.signOut();});
+  document.querySelector("#logout")?.addEventListener("click",()=>lockLab("Je bent uitgelogd."));
 }
 function renderConfigError() {
   app.innerHTML = `<main class="auth-shell"><section class="auth-card"><div class="brand-lockup"><div class="brand-mark">R</div><div><div class="brand-name">RENES <span>STUDY LAB</span></div><div class="brand-caption">CONFIGURATIE</div></div></div><h1>De beveiligde omgeving wordt voorbereid.</h1><p class="auth-copy">De projectbasis staat klaar. Om inloggen te activeren, moet eerst een eigen Supabase-project worden gekoppeld. Tot die tijd blijft de leeromgeving gesloten.</p><div class="setup-notice"><strong>Volgende technische stap</strong><p>Maak het Supabase-project aan, activeer e-mail/wachtwoord-authenticatie en vul de Project URL en publishable key in config.js in.</p></div></section></main>`;
 }
 async function start() {
-  if (!hasSupabase) { renderConfigError(); return; }
-  supabase = createClient(config.supabaseUrl, config.supabasePublishableKey, {
-    auth: { autoRefreshToken:true, persistSession:true, detectSessionInUrl:true }
-  });
-  const { data:{session} } = await supabase.auth.getSession();
-  currentUser = session?.user || null;
-  supabase.auth.onAuthStateChange((_event,nextSession)=>{
-    currentUser = nextSession?.user || null;
-    if (currentUser) renderLab(); else renderLogin();
-  });
-  if (currentUser) renderLab(); else renderLogin();
+  if (!hasSupabase) { renderLogin("De projectconfiguratie ontbreekt."); return; }
+  bindSessionActivity();
+  const savedToken = sessionStorage.getItem("renesStudySession");
+  if (savedToken) {
+    try {
+      await accessRequest({action:"validate"}, savedToken);
+      accessToken = savedToken;
+      renderLab();
+      resetIdleTimer();
+      return;
+    } catch {
+      sessionStorage.removeItem("renesStudySession");
+    }
+  }
+  renderLogin();
 }
 start().catch(error=>{console.error(error);renderLogin("Er ging iets mis bij het starten. Probeer de pagina opnieuw te laden.");});
