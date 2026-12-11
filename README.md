@@ -2,49 +2,51 @@
 
 Persoonlijke leeromgeving voor René. De eerste hoofdstudie is KNVB VC2; later kunnen onder meer werk, business, muziek en persoonlijke ontwikkeling worden toegevoegd.
 
-## Projectstatus — technische basis
+## Huidige basis
 
-- Eigen private GitHub-repository: `JakeScholte/renes-study-lab`
-- StudyForge-geïnspireerde navigatie en donkerblauw/paarse vormgeving
-- Startdashboard met KNVB VC2 als eerste hoofdstudie
-- Acht werkruimtes: Start, Leer in stappen, Leg het uit, Slim herhalen, Oefentoetsen, Flashcards, Lesmateriaal en Mijn voortgang
-- PIN-toegang via Supabase Edge Function `study-access`
-- 6–12-cijferige PIN, maximaal 5 foutieve pogingen per 15 minuten per IP-hash
-- Tijdelijk ondertekend toegangstoken (12 uur); automatische UI-vergrendeling na 30 minuten inactiviteit
-- PIN-attempts-tabel is alleen server-side toegankelijk (RLS aan, anon/authenticated ingetrokken)
+- StudyForge-geïnspireerde navigatie en antraciet/paarse vormgeving.
+- Acht werkruimtes: Start, Leer in stappen, Leg het uit, Slim herhalen, Oefentoetsen, Flashcards, Lesmateriaal en Mijn voortgang.
+- Eerste VC2-leeronderdeel: **Model Coachen van voetballen**.
+- De leerroute benoemt expliciet de **Oefen- en leerfase**.
+- PIN-toegang via Supabase Edge Function `study-access`.
+- 6–12-cijferige PIN, maximaal 5 foutieve pogingen per 15 minuten per IP-hash.
+- Tijdelijk ondertekend toegangstoken (12 uur); automatische UI-vergrendeling na 30 minuten inactiviteit.
+- PIN-attempts-tabel is alleen server-side toegankelijk (RLS aan; clientrollen hebben geen toegang).
 
-## PIN-toegang instellen (eenmalig)
+## PIN-configuratie
 
-Open Supabase Dashboard → Edge Functions → Secrets en voeg toe:
+Supabase Dashboard → Edge Functions → Secrets:
 
-- `STUDY_PIN`: jouw eigen toegangscode van 6–12 cijfers. Deel deze niet in chat of GitHub.
-- `STUDY_SESSION_SECRET`: minimaal 32 willekeurige tekens, gegenereerd met een wachtwoordmanager of cryptografische generator. Deel deze nooit en commit hem nooit.
+- `STUDY_PIN`: persoonlijke toegangscode van 6–12 cijfers. Deel deze niet in chat of GitHub.
+- `STUDY_SESSION_SECRET`: minimaal 32 willekeurige tekens. Deel deze nooit en commit hem nooit.
 
-De Edge Function gebruikt de Supabase server-side secret key uit de standaard omgevingsvariabelen om alleen de rate-limit tabel te beheren. Geen secret/service-role key staat in de browser of repository.
+De Edge Function gebruikt de Supabase server-side secret key uitsluitend server-side voor rate limiting. Er staat geen service-role/secret key in de browsercode of repository. De browser gebruikt alleen de publieke publishable key.
 
-De functie is al gedeployed als `study-access`. De webapp roept deze aan met de publieke publishable key en slaat het tijdelijke toegangstoken alleen op in `sessionStorage`.
+## Belangrijke hosting- en privacygrens
 
-## Belangrijke beveiligingsgrens
+**Deze repository staat momenteel op Public en de GitHub Pages-website is publiek gehost.** Een PIN-scherm verbergt de interface voor normale bezoekers, maar maakt de website, HTML, CSS, JavaScript of bestanden in de repository niet privé. Behandel de PIN-gate daarom niet als volledige privacybeveiliging voor bestanden die in GitHub of GitHub Pages staan.
 
-De PIN-gate schermt de huidige gebruikersinterface af. **Voordat persoonlijke lesbestanden, voortgang of andere privédata worden toegevoegd, moeten alle lees- en schrijfoperaties via server-side Edge Functions lopen die het toegangstoken valideren.** Gebruik geen directe browserqueries naar privé-tabellen of Storage. Een sessietoken in `sessionStorage` is bovendien niet hetzelfde als een HttpOnly-cookie; voorkom XSS en houd de sessieduur beperkt.
+Daarom geldt:
 
-De rate-limit is een extra drempel, geen vervanging voor een sterke toegangscode. Kies geen verjaardag, herhaalde cijfers of een code die je elders gebruikt.
+- Plaats nooit de PIN, sessiesleutel, service-role/secret key of persoonlijke documenten in deze repository.
+- Zet geen privé-cursusbestanden, voortgang, persoonlijke aantekeningen of andere privégegevens in statische bestanden, openbare Storage-buckets of de GitHub Pages-map.
+- De huidige PIN-gate beschermt de toegang tot de interface. De huidige Edge Function heeft nog geen beveiligde lesmateriaal- of voortgangs-API.
+- Voordat privélesmateriaal of persoonlijke voortgang wordt toegevoegd, moeten alle lees- en schrijfverzoeken via server-side Edge Functions lopen die het ondertekende toegangstoken valideren. Bestanden moeten in een private Storage-bucket staan en alleen via gecontroleerde, tijdelijke toegang worden aangeboden.
+- Een sessietoken in `sessionStorage` is niet hetzelfde als een HttpOnly-cookie; voorkom XSS en houd de sessieduur beperkt.
+
+Wil je dat ook de broncode en de website zelf uitsluitend voor jou zichtbaar zijn, dan is een hostingoplossing met echte toegangscontrole nodig. GitHub Pages op een gratis account biedt geen privé gepubliceerde site.
+
+## Inhoudelijke uitgangspunten
+
+KNVB VC2 wordt gevuld op basis van René's eigen officiële cursusmateriaal. Verzin geen officiële cursusinhoud of leerdoelen. Scheid officiële lesstof van aanvullende uitleg en voorbeelden. De eerste inhoudelijke module is **Model Coachen van voetballen**. Gebruik consequent de term **Oefen- en leerfase**.
 
 ## Bestanden
 
 - `index.html` — app-entrypoint
 - `styles.css` — responsive vormgeving en navigatie
-- `app.js` — app-shell, PIN-scherm en sessiebeheer
+- `app.js` — app-shell, PIN-scherm, sessiebeheer en werkruimtes
 - `config.js` — publieke Supabase Project URL en publishable key
-- `.gitignore` — lokale en deploymentbestanden uitsluiten
-
-## Hosting
-
-De repository is privé. GitHub Pages maakt een website niet automatisch privé. De uiteindelijke publicatie moet de Supabase-PIN-gate gebruiken; de broncode blijft los van persoonlijke documenten. Gebruik geen openbare Storage-buckets.
-
-## Inhoudelijke uitgangspunten
-
-KNVB VC2 wordt gevuld op basis van René's eigen officiële cursusmateriaal. Verzin geen officiële cursusinhoud of leerdoelen. Scheid officiële lesstof van aanvullende uitleg en voorbeelden.
+- `.github/workflows/` — GitHub Pages deployment
 
 ---
 **Learn. Understand. Apply. Master.**
