@@ -1,10 +1,9 @@
 /*
  * RENES STUDY LAB — publieke Supabase clientconfiguratie.
- * Vul na het aanmaken van het eigen Supabase-project de Project URL en
- * publishable key in. Deze publishable key mag in de browser staan.
+ * De publishable key is bedoeld voor browsergebruik.
  * PLAATS HIER NOOIT een service_role key of andere geheime sleutel.
  */
 window.RENES_CONFIG = Object.freeze({
-  supabaseUrl: "",
-  supabasePublishableKey: ""
+  supabaseUrl: "https://jlragcsgkddhmktfjhyj.supabase.co",
+  supabasePublishableKey: "sb_publishable_01WpvBtIEq8MIIkL-VZI8Q_u5FrvF-s"
 });
