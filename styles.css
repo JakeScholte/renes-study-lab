@@ -111,3 +111,18 @@ body{background:#282a31;color:var(--ink)}
 .quiz-option span{display:block;min-width:0}
 .quiz-panel #grade-quiz{margin-top:8px}
 #quiz-result{margin-top:14px;color:#e8e5f4;line-height:1.6}
+
+
+/* Volledig ingerichte leerwerkruimtes */
+.explain-task{margin:20px 0;padding:16px;border:1px solid #484b56;border-radius:13px;background:#292c34}
+.explain-task label{display:block;color:#f5f5f8;font-size:13px;line-height:1.5}
+.explain-task textarea{display:block;width:100%;margin-top:12px;padding:13px;border:1px solid #555967;border-radius:10px;background:#22242b;color:#f5f5f8;font:inherit;font-size:13px;line-height:1.6;resize:vertical}
+.explain-task textarea:focus{outline:2px solid #9870ff;outline-offset:2px}
+.flashcard-face{min-height:180px;margin:20px 0;padding:25px;border:1px solid #5b536e;border-radius:16px;background:linear-gradient(140deg,#373341,#2b2d36);display:flex;flex-direction:column;justify-content:center;gap:12px}
+.flashcard-face small{font-size:10px;letter-spacing:.16em;color:#c3b0ff;font-weight:800}
+.flashcard-face h3{font-size:22px;margin:0}
+.flashcard-face p{font-size:14px;line-height:1.7;margin:0;color:#e0dfe8}
+.flashcard-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+.flashcard-controls .primary-button{padding:0 18px}
+.review-rating{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid #484b56}
+@media(max-width:600px){.flashcard-controls{display:grid;grid-template-columns:1fr 1fr}.flashcard-controls .primary-button{grid-column:1/-1;grid-row:1}.flashcard-face{min-height:160px;padding:20px}}
