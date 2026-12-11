@@ -22,19 +22,17 @@ Supabase Dashboard → Edge Functions → Secrets:
 
 De Edge Function gebruikt de Supabase server-side secret key uitsluitend server-side voor rate limiting. Er staat geen service-role/secret key in de browsercode of repository. De browser gebruikt alleen de publieke publishable key.
 
-## Belangrijke hosting- en privacygrens
+## Openbare lesstof en PIN-toegang
 
-**Deze repository staat momenteel op Public en de GitHub Pages-website is publiek gehost.** Een PIN-scherm verbergt de interface voor normale bezoekers, maar maakt de website, HTML, CSS, JavaScript of bestanden in de repository niet privé. Behandel de PIN-gate daarom niet als volledige privacybeveiliging voor bestanden die in GitHub of GitHub Pages staan.
+Deze repository en de GitHub Pages-website zijn openbaar. De PIN-gate is de normale toegangspoort tot het dashboard: 6–12 cijfers, rate limiting bij mislukte pogingen en sessievergrendeling. De lesstof voor KNVB VC2 is door René aangemerkt als niet-vertrouwelijk en mag daarom als openbare cursusinhoud in deze repository worden opgenomen.
 
-Daarom geldt:
+Belangrijk onderscheid: de PIN beschermt de normale interface-flow, maar is geen toegangscontrole op statische bestanden. Iemand die de openbare repository of website rechtstreeks benadert, kan bestanden en broncode bekijken zonder eerst de PIN in te voeren. Dat is voor de door René aangewezen openbare lesstof acceptabel.
 
-- Plaats nooit de PIN, sessiesleutel, service-role/secret key of persoonlijke documenten in deze repository.
-- Zet geen privé-cursusbestanden, voortgang, persoonlijke aantekeningen of andere privégegevens in statische bestanden, openbare Storage-buckets of de GitHub Pages-map.
-- De huidige PIN-gate beschermt de toegang tot de interface. De huidige Edge Function heeft nog geen beveiligde lesmateriaal- of voortgangs-API.
-- Voordat privélesmateriaal of persoonlijke voortgang wordt toegevoegd, moeten alle lees- en schrijfverzoeken via server-side Edge Functions lopen die het ondertekende toegangstoken valideren. Bestanden moeten in een private Storage-bucket staan en alleen via gecontroleerde, tijdelijke toegang worden aangeboden.
-- Een sessietoken in `sessionStorage` is niet hetzelfde als een HttpOnly-cookie; voorkom XSS en houd de sessieduur beperkt.
-
-Wil je dat ook de broncode en de website zelf uitsluitend voor jou zichtbaar zijn, dan is een hostingoplossing met echte toegangscontrole nodig. GitHub Pages op een gratis account biedt geen privé gepubliceerde site.
+Beveiligingsafspraken blijven:
+- Plaats nooit de PIN, sessiesleutel, service-role/secret key of andere inloggegevens in deze repository.
+- De Supabase server-side secret key blijft uitsluitend server-side; de browser gebruikt alleen de publieke publishable key.
+- Voeg geen materiaal toe dat later toch vertrouwelijk of persoonlijk blijkt zonder eerst de opslag- en toegangsopzet te wijzigen.
+- De PIN-attempts-tabel blijft server-side en RLS-beveiligd.
 
 ## Inhoudelijke uitgangspunten
 
