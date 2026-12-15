@@ -1,13 +1,13 @@
 # RENES STUDY LAB
 
-Persoonlijke leeromgeving voor René. De eerste hoofdstudie is KNVB VC2; later kunnen onder meer werk, business, muziek en persoonlijke ontwikkeling worden toegevoegd.
+Persoonlijke leeromgeving voor René. De bestaande leeromgeving is leeggemaakt en staat klaar om opnieuw met cursusmateriaal te worden gevuld.
 
 ## Huidige basis
 
 - StudyForge-geïnspireerde navigatie en antraciet/paarse vormgeving.
 - Acht werkruimtes: Start, Leer in stappen, Leg het uit, Slim herhalen, Oefentoetsen, Flashcards, Lesmateriaal en Mijn voortgang.
-- Eerste VC2-leeronderdeel: **Model Coachen van voetballen**.
-- De leerroute benoemt expliciet de **Oefen- en leerfase**.
+- De acht werkruimtes zijn aanwezig en wachten op nieuwe lesstof.
+- Er is momenteel geen cursusinhoud, oefentoets, flashcardset of lesmodule geladen.
 - PIN-toegang via Supabase Edge Function `study-access`.
 - 6–12-cijferige PIN, maximaal 5 foutieve pogingen per 15 minuten per IP-hash.
 - Tijdelijk ondertekend toegangstoken (12 uur); automatische UI-vergrendeling na 30 minuten inactiviteit.
@@ -24,7 +24,7 @@ De Edge Function gebruikt de Supabase server-side secret key uitsluitend server-
 
 ## Openbare lesstof en PIN-toegang
 
-Deze repository en de GitHub Pages-website zijn openbaar. De PIN-gate is de normale toegangspoort tot het dashboard: 6–12 cijfers, rate limiting bij mislukte pogingen en sessievergrendeling. De lesstof voor KNVB VC2 is door René aangemerkt als niet-vertrouwelijk en mag daarom als openbare cursusinhoud in deze repository worden opgenomen.
+Deze repository en de GitHub Pages-website zijn openbaar. De PIN-gate is de normale toegangspoort tot het dashboard: 6–12 cijfers, rate limiting bij mislukte pogingen en sessievergrendeling. Nieuw aangeleverd lesmateriaal mag als openbare cursusinhoud in deze repository worden opgenomen, conform de keuze van René.
 
 Belangrijk onderscheid: de PIN beschermt de normale interface-flow, maar is geen toegangscontrole op statische bestanden. Iemand die de openbare repository of website rechtstreeks benadert, kan bestanden en broncode bekijken zonder eerst de PIN in te voeren. Dat is voor de door René aangewezen openbare lesstof acceptabel.
 
@@ -36,7 +36,7 @@ Beveiligingsafspraken blijven:
 
 ## Inhoudelijke uitgangspunten
 
-KNVB VC2 wordt gevuld op basis van René's eigen officiële cursusmateriaal. Verzin geen officiële cursusinhoud of leerdoelen. Scheid officiële lesstof van aanvullende uitleg en voorbeelden. De eerste inhoudelijke module is **Model Coachen van voetballen**. Gebruik consequent de term **Oefen- en leerfase**.
+De leeromgeving wordt opnieuw gevuld op basis van het cursusmateriaal dat René opnieuw aanlevert. Verzin geen officiële cursusinhoud of leerdoelen. Behoud de oorspronkelijke hoofdstukvolgorde, terminologie en detailniveau. Scheid broninhoud duidelijk van aanvullende uitleg en voorbeelden.
 
 ## Bestanden
 
